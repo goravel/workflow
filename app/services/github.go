@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v93/github"
 	"github.com/goravel/framework/support/color"
 	"github.com/goravel/framework/support/convert"
 
@@ -20,7 +20,7 @@ type Github interface {
 	// CreateBranch creates a new branch from master in a repository
 	CreateBranch(owner, repo, branch string) error
 	// CreatePullRequest creates a new pull request
-	CreatePullRequest(owner, repo string, pr *github.NewPullRequest) (*github.PullRequest, error)
+	CreatePullRequest(owner, repo string, pr *github.CreatePullRequest) (*github.PullRequest, error)
 	// CreateRelease creates a new release
 	CreateRelease(owner, repo string, release *github.CreateReleaseRequest) (*github.RepositoryRelease, error)
 	// GenerateReleaseNotes generates release notes for a repository
@@ -114,7 +114,7 @@ func (r *GithubImpl) CreateBranch(owner, repo, branch string) error {
 	return nil
 }
 
-func (r *GithubImpl) CreatePullRequest(owner, repo string, pr *github.NewPullRequest) (*github.PullRequest, error) {
+func (r *GithubImpl) CreatePullRequest(owner, repo string, pr *github.CreatePullRequest) (*github.PullRequest, error) {
 	if !r.real {
 		color.Yellow().Println(fmt.Sprintf("Preview mode, skip creating pull request for %s/%s", owner, repo))
 		return &github.PullRequest{
@@ -123,7 +123,7 @@ func (r *GithubImpl) CreatePullRequest(owner, repo string, pr *github.NewPullReq
 		}, nil
 	}
 
-	pullRequest, response, err := r.client.PullRequests.Create(r.ctx, owner, repo, pr)
+	pullRequest, response, err := r.client.PullRequests.Create(r.ctx, owner, repo, *pr)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pull request for %s/%s: %w", owner, repo, err)
 	}

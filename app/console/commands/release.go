@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v93/github"
 	"github.com/goravel/framework/contracts/console"
 	"github.com/goravel/framework/support/color"
 	"github.com/goravel/framework/support/convert"
@@ -904,10 +904,10 @@ cd %s && git checkout %s && git branch -D %s 2>/dev/null || true && git checkout
 			}
 
 			var createErr error
-			pr, createErr = r.github.CreatePullRequest(owner, repo, &github.NewPullRequest{
+			pr, createErr = r.github.CreatePullRequest(owner, repo, &github.CreatePullRequest{
 				Title: convert.Pointer(prTitle),
-				Head:  convert.Pointer(upgradeBranch),
-				Base:  convert.Pointer(baseBranch),
+				Head:  upgradeBranch,
+				Base:  baseBranch,
 			})
 			if createErr != nil {
 				return createErr

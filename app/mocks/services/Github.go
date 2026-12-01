@@ -3,7 +3,7 @@
 package services
 
 import (
-	github "github.com/google/go-github/v89/github"
+	github "github.com/google/go-github/v93/github"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -127,7 +127,7 @@ func (_c *Github_CreateBranch_Call) RunAndReturn(run func(string, string, string
 }
 
 // CreatePullRequest provides a mock function with given fields: owner, repo, pr
-func (_m *Github) CreatePullRequest(owner string, repo string, pr *github.NewPullRequest) (*github.PullRequest, error) {
+func (_m *Github) CreatePullRequest(owner string, repo string, pr *github.CreatePullRequest) (*github.PullRequest, error) {
 	ret := _m.Called(owner, repo, pr)
 
 	if len(ret) == 0 {
@@ -136,10 +136,10 @@ func (_m *Github) CreatePullRequest(owner string, repo string, pr *github.NewPul
 
 	var r0 *github.PullRequest
 	var r1 error
-	if rf, ok := ret.Get(0).(func(string, string, *github.NewPullRequest) (*github.PullRequest, error)); ok {
+	if rf, ok := ret.Get(0).(func(string, string, *github.CreatePullRequest) (*github.PullRequest, error)); ok {
 		return rf(owner, repo, pr)
 	}
-	if rf, ok := ret.Get(0).(func(string, string, *github.NewPullRequest) *github.PullRequest); ok {
+	if rf, ok := ret.Get(0).(func(string, string, *github.CreatePullRequest) *github.PullRequest); ok {
 		r0 = rf(owner, repo, pr)
 	} else {
 		if ret.Get(0) != nil {
@@ -147,7 +147,7 @@ func (_m *Github) CreatePullRequest(owner string, repo string, pr *github.NewPul
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(string, string, *github.NewPullRequest) error); ok {
+	if rf, ok := ret.Get(1).(func(string, string, *github.CreatePullRequest) error); ok {
 		r1 = rf(owner, repo, pr)
 	} else {
 		r1 = ret.Error(1)
@@ -164,14 +164,14 @@ type Github_CreatePullRequest_Call struct {
 // CreatePullRequest is a helper method to define mock.On call
 //   - owner string
 //   - repo string
-//   - pr *github.NewPullRequest
+//   - pr *github.CreatePullRequest
 func (_e *Github_Expecter) CreatePullRequest(owner interface{}, repo interface{}, pr interface{}) *Github_CreatePullRequest_Call {
 	return &Github_CreatePullRequest_Call{Call: _e.mock.On("CreatePullRequest", owner, repo, pr)}
 }
 
-func (_c *Github_CreatePullRequest_Call) Run(run func(owner string, repo string, pr *github.NewPullRequest)) *Github_CreatePullRequest_Call {
+func (_c *Github_CreatePullRequest_Call) Run(run func(owner string, repo string, pr *github.CreatePullRequest)) *Github_CreatePullRequest_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(string), args[1].(string), args[2].(*github.NewPullRequest))
+		run(args[0].(string), args[1].(string), args[2].(*github.CreatePullRequest))
 	})
 	return _c
 }
@@ -181,7 +181,7 @@ func (_c *Github_CreatePullRequest_Call) Return(_a0 *github.PullRequest, _a1 err
 	return _c
 }
 
-func (_c *Github_CreatePullRequest_Call) RunAndReturn(run func(string, string, *github.NewPullRequest) (*github.PullRequest, error)) *Github_CreatePullRequest_Call {
+func (_c *Github_CreatePullRequest_Call) RunAndReturn(run func(string, string, *github.CreatePullRequest) (*github.PullRequest, error)) *Github_CreatePullRequest_Call {
 	_c.Call.Return(run)
 	return _c
 }

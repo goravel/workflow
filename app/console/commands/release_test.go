@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v93/github"
 	"github.com/goravel/framework/contracts/console"
 	mocksconsole "github.com/goravel/framework/mocks/console"
 	mocksclient "github.com/goravel/framework/mocks/http/client"
@@ -813,10 +813,10 @@ go get github.com/goravel/framework@v1.16.0 && go get github.com/goravel/gin@v1.
 				s.mockProcess.EXPECT().Run(`cd example && git add . && git commit -m "chore: Upgrade framework to v1.16.0 (auto)" && git push origin auto-upgrade/v1.16.0 -f`).
 					Return(mockProcessResult).Once()
 
-				s.mockGithub.EXPECT().CreatePullRequest(owner, repo, &github.NewPullRequest{
+				s.mockGithub.EXPECT().CreatePullRequest(owner, repo, &github.CreatePullRequest{
 					Title: convert.Pointer(prTitle),
-					Head:  convert.Pointer(upgradeBranch),
-					Base:  convert.Pointer("master"),
+					Head:  upgradeBranch,
+					Base:  "master",
 				}).Return(nil, assert.AnError).Once()
 
 				s.mockProcess.EXPECT().Run("rm -rf example").Return(nil).Once()
@@ -864,10 +864,10 @@ go get github.com/goravel/framework@v1.16.0 && go get github.com/goravel/gin@v1.
 					HTMLURL: convert.Pointer("https://github.com/goravel/example/pull/456"),
 					Number:  convert.Pointer(456),
 				}
-				s.mockGithub.EXPECT().CreatePullRequest(owner, repo, &github.NewPullRequest{
+				s.mockGithub.EXPECT().CreatePullRequest(owner, repo, &github.CreatePullRequest{
 					Title: convert.Pointer(prTitle),
-					Head:  convert.Pointer(upgradeBranch),
-					Base:  convert.Pointer("master"),
+					Head:  upgradeBranch,
+					Base:  "master",
 				}).Return(newPR, nil).Once()
 
 				s.mockProcess.EXPECT().Run("rm -rf example").Return(nil).Once()

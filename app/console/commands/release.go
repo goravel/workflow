@@ -24,6 +24,8 @@ const (
 	frameworkModule = "github.com/goravel/framework"
 )
 
+var modulePathRegexp = regexp.MustCompile(`^github\.com/goravel/[A-Za-z0-9._~/-]+$`)
+
 var packages = []string{
 	"gin",
 	"fiber",
@@ -650,6 +652,9 @@ func (r *Release) getExampleModules() ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to get example go.mod: %w", err)
 	}
+	if response.Failed() {
+		return nil, fmt.Errorf("failed to get example go.mod: status %d", response.Status())
+	}
 
 	body, err := response.Body()
 	if err != nil {
@@ -692,7 +697,7 @@ func parseExampleModules(goMod string) ([]string, error) {
 		}
 
 		fields := strings.Fields(line)
-		if len(fields) == 0 || fields[0] != "require" {
+		if fields[0] != "require" {
 			continue
 		}
 
@@ -732,7 +737,7 @@ func parseExampleRequireLine(line, comment string) (string, error) {
 		return "", fmt.Errorf("malformed require line: %s", line)
 	}
 
-	if !strings.HasPrefix(fields[0], "github.com/goravel/") {
+	if !strings.HasPrefix(fields[0], "github.com/goravel/") || !modulePathRegexp.MatchString(fields[0]) {
 		return "", nil
 	}
 

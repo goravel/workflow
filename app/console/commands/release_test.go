@@ -2076,6 +2076,27 @@ require github.com/goravel/echo v1.0.0 // indirect
 			},
 		},
 		{
+			name: "skips module paths outside allowed characters",
+			goMod: `require (
+	github.com/goravel/gin;evil v1.18.1
+)
+`,
+			want: []string{},
+		},
+		{
+			name: "malformed require line",
+			goMod: `require (
+	github.com/goravel/gin
+)
+`,
+			wantErr: fmt.Errorf("malformed require line: github.com/goravel/gin"),
+		},
+		{
+			name:    "malformed require directive",
+			goMod:   "require github.com/goravel/framework\n",
+			wantErr: fmt.Errorf("malformed require directive: require github.com/goravel/framework"),
+		},
+		{
 			name: "unterminated require block",
 			goMod: `module github.com/goravel/example
 
@@ -2123,6 +2144,7 @@ replace github.com/goravel/echo => github.com/goravel/echo v1.18.0
 			ref:  "v1.18.0",
 			setup: func() {
 				mockResponse := mocksclient.NewResponse(s.T())
+				mockResponse.EXPECT().Failed().Return(false).Once()
 				mockResponse.EXPECT().Body().Return(goMod, nil).Once()
 				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(mockResponse, nil).Once()
 			},
@@ -2146,10 +2168,22 @@ replace github.com/goravel/echo => github.com/goravel/echo v1.18.0
 			ref:  "v1.18.0",
 			setup: func() {
 				mockResponse := mocksclient.NewResponse(s.T())
+				mockResponse.EXPECT().Failed().Return(false).Once()
 				mockResponse.EXPECT().Body().Return("", assert.AnError).Once()
 				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(mockResponse, nil).Once()
 			},
 			wantErr: fmt.Errorf("failed to read example go.mod: %w", assert.AnError),
+		},
+		{
+			name: "non-success response",
+			ref:  "v1.18.0",
+			setup: func() {
+				mockResponse := mocksclient.NewResponse(s.T())
+				mockResponse.EXPECT().Failed().Return(true).Once()
+				mockResponse.EXPECT().Status().Return(404).Once()
+				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(mockResponse, nil).Once()
+			},
+			wantErr: fmt.Errorf("failed to get example go.mod: status %d", 404),
 		},
 	}
 

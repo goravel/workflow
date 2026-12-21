@@ -2015,26 +2015,193 @@ func (s *ReleaseTestSuite) Test_buildExampleDeps() {
 	}
 }
 
+func (s *ReleaseTestSuite) Test_parseExampleModules() {
+	tests := []struct {
+		name    string
+		goMod   string
+		want    []string
+		wantErr error
+	}{
+		{
+			name: "keeps goravel modules with framework first",
+			goMod: `module github.com/goravel/example
+
+go 1.24
+
+require (
+	github.com/goravel/gin v1.18.1
+	github.com/goravel/echo v1.18.0
+	github.com/goravel/framework v1.18.0
+	github.com/gin-gonic/gin v1.10.0
+)
+`,
+			want: []string{
+				"github.com/goravel/framework",
+				"github.com/goravel/gin",
+				"github.com/goravel/echo",
+			},
+		},
+		{
+			name: "skips indirect entries and replace directives",
+			goMod: `module github.com/goravel/example
+
+require (
+	github.com/goravel/framework v1.18.0
+	github.com/goravel/gin v1.18.1
+	github.com/goravel/echo v1.0.0 // indirect
+)
+
+replace github.com/goravel/framework => github.com/goravel/framework v1.18.0
+
+replace (
+	github.com/goravel/gin => github.com/goravel/gin v1.18.1
+)
+`,
+			want: []string{
+				"github.com/goravel/framework",
+				"github.com/goravel/gin",
+			},
+		},
+		{
+			name: "parses single-line require directives",
+			goMod: `module github.com/goravel/example
+
+require github.com/goravel/framework v1.18.0
+require github.com/goravel/gin v1.18.1
+require github.com/goravel/echo v1.0.0 // indirect
+`,
+			want: []string{
+				"github.com/goravel/framework",
+				"github.com/goravel/gin",
+			},
+		},
+		{
+			name: "skips module paths outside allowed characters",
+			goMod: `require (
+	github.com/goravel/gin;evil v1.18.1
+)
+`,
+			want: []string{},
+		},
+		{
+			name: "malformed require line",
+			goMod: `require (
+	github.com/goravel/gin
+)
+`,
+			wantErr: fmt.Errorf("malformed require line: github.com/goravel/gin"),
+		},
+		{
+			name:    "malformed require directive",
+			goMod:   "require github.com/goravel/framework\n",
+			wantErr: fmt.Errorf("malformed require directive: require github.com/goravel/framework"),
+		},
+		{
+			name: "unterminated require block",
+			goMod: `module github.com/goravel/example
+
+require (
+	github.com/goravel/framework v1.18.0
+`,
+			wantErr: fmt.Errorf("unterminated require block in example go.mod"),
+		},
+	}
+
+	for _, tt := range tests {
+		s.Run(tt.name, func() {
+			result, err := parseExampleModules(tt.goMod)
+			s.Equal(tt.want, result)
+			s.Equal(tt.wantErr, err)
+		})
+	}
+}
+
 func (s *ReleaseTestSuite) Test_exampleDependencyCommands() {
-	result := s.release.exampleDependencyCommands("master")
-	s.Equal([]string{
-		"go get github.com/goravel/framework@master",
-		"go mod edit -replace github.com/goravel/framework=github.com/goravel/framework@$(go list -m -f '{{.Version}}' github.com/goravel/framework)",
-		"go get github.com/goravel/gin@master",
-		"go get github.com/goravel/fiber@master",
-		"go get github.com/goravel/s3@master",
-		"go get github.com/goravel/oss@master",
-		"go get github.com/goravel/cos@master",
-		"go get github.com/goravel/minio@master",
-		"go get github.com/goravel/postgres@master",
-		"go get github.com/goravel/mysql@master",
-		"go get github.com/goravel/sqlserver@master",
-		"go get github.com/goravel/sqlite@master",
-		"go get github.com/goravel/redis@master",
-		"go get github.com/goravel/openai@master",
-		"go get github.com/goravel/anthropic@master",
-		"go get github.com/goravel/gemini@master",
-	}, result)
+	goMod := `module github.com/goravel/example
+
+go 1.24
+
+require (
+	github.com/goravel/gin v1.18.1
+	github.com/goravel/echo v1.18.0
+	github.com/goravel/framework v1.18.0
+	github.com/goravel/redis v1.18.0 // indirect
+	github.com/gin-gonic/gin v1.10.0
+)
+
+replace github.com/goravel/echo => github.com/goravel/echo v1.18.0
+`
+
+	tests := []struct {
+		name    string
+		ref     string
+		setup   func()
+		want    []string
+		wantErr error
+	}{
+		{
+			name: "builds commands from example go.mod",
+			ref:  "v1.18.0",
+			setup: func() {
+				mockResponse := mocksclient.NewResponse(s.T())
+				mockResponse.EXPECT().Failed().Return(false).Once()
+				mockResponse.EXPECT().Body().Return(goMod, nil).Once()
+				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(mockResponse, nil).Once()
+			},
+			want: []string{
+				"go get github.com/goravel/framework@v1.18.0",
+				"go mod edit -replace github.com/goravel/framework=github.com/goravel/framework@$(go list -m -f '{{.Version}}' github.com/goravel/framework)",
+				"go get github.com/goravel/gin@v1.18.0",
+				"go get github.com/goravel/echo@v1.18.0",
+			},
+		},
+		{
+			name: "http request fails",
+			ref:  "v1.18.0",
+			setup: func() {
+				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(nil, assert.AnError).Once()
+			},
+			wantErr: fmt.Errorf("failed to get example go.mod: %w", assert.AnError),
+		},
+		{
+			name: "response body fails",
+			ref:  "v1.18.0",
+			setup: func() {
+				mockResponse := mocksclient.NewResponse(s.T())
+				mockResponse.EXPECT().Failed().Return(false).Once()
+				mockResponse.EXPECT().Body().Return("", assert.AnError).Once()
+				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(mockResponse, nil).Once()
+			},
+			wantErr: fmt.Errorf("failed to read example go.mod: %w", assert.AnError),
+		},
+		{
+			name: "non-success response",
+			ref:  "v1.18.0",
+			setup: func() {
+				mockResponse := mocksclient.NewResponse(s.T())
+				mockResponse.EXPECT().Failed().Return(true).Once()
+				mockResponse.EXPECT().Status().Return(404).Once()
+				s.mockHttp.EXPECT().Get(exampleGoModURL).Return(mockResponse, nil).Once()
+			},
+			wantErr: fmt.Errorf("failed to get example go.mod: status %d", 404),
+		},
+	}
+
+	for _, tt := range tests {
+		s.Run(tt.name, func() {
+			tt.setup()
+
+			modules, err := s.release.getExampleModules()
+			if tt.wantErr != nil {
+				s.Equal(tt.wantErr, err)
+				return
+			}
+			s.NoError(err)
+
+			result := s.release.exampleDependencyCommands(tt.ref, modules)
+			s.Equal(tt.want, result)
+		})
+	}
 }
 
 func (s *ReleaseTestSuite) Test_allCheckRunsCompleted() {

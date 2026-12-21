@@ -18,7 +18,11 @@ import (
 	"goravel/app/services"
 )
 
-const owner = "goravel"
+const (
+	owner           = "goravel"
+	exampleGoModURL = "https://raw.githubusercontent.com/goravel/example/refs/heads/master/go.mod"
+	frameworkModule = "github.com/goravel/framework"
+)
 
 var packages = []string{
 	"gin",
@@ -37,24 +41,6 @@ var packages = []string{
 	"gemini",
 	"installer",
 	"goravel-lite",
-}
-
-var exampleDeps = []string{
-	"framework",
-	"gin",
-	"fiber",
-	"s3",
-	"oss",
-	"cos",
-	"minio",
-	"postgres",
-	"mysql",
-	"sqlserver",
-	"sqlite",
-	"redis",
-	"openai",
-	"anthropic",
-	"gemini",
 }
 
 func parseExtraPackages(packagesStr string) map[string]string {
@@ -138,7 +124,12 @@ func (r *Release) Major() error {
 		}
 	}
 
-	examplePR, err := r.createUpgradePRForExample(tag, r.exampleDependencyCommands(testRef))
+	exampleModules, err := r.getExampleModules()
+	if err != nil {
+		return err
+	}
+
+	examplePR, err := r.createUpgradePRForExample(tag, r.exampleDependencyCommands(testRef, exampleModules))
 	if err != nil {
 		return err
 	}
@@ -178,7 +169,7 @@ func (r *Release) Major() error {
 		return err
 	}
 
-	if err := r.updatePRDependencies("example", tag, r.exampleDependencyCommands(tag)); err != nil {
+	if err := r.updatePRDependencies("example", tag, r.exampleDependencyCommands(tag, exampleModules)); err != nil {
 		return err
 	}
 
@@ -654,12 +645,122 @@ func (r *Release) createRelease(repo, tag string, notes *github.RepositoryReleas
 	return err
 }
 
-func (r *Release) exampleDependencyCommands(ref string) []string {
-	var cmds []string
-	for _, pkg := range exampleDeps {
-		cmds = append(cmds, fmt.Sprintf("go get github.com/goravel/%s@%s", pkg, ref))
+func (r *Release) getExampleModules() ([]string, error) {
+	response, err := facades.Http().Get(exampleGoModURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get example go.mod: %w", err)
+	}
 
-		if pkg == "framework" {
+	body, err := response.Body()
+	if err != nil {
+		return nil, fmt.Errorf("failed to read example go.mod: %w", err)
+	}
+
+	modules, err := parseExampleModules(body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse example go.mod: %w", err)
+	}
+
+	return modules, nil
+}
+
+func parseExampleModules(goMod string) ([]string, error) {
+	var modules []string
+	inRequireBlock := false
+
+	for _, rawLine := range strings.Split(goMod, "\n") {
+		code, comment, _ := strings.Cut(rawLine, "//")
+		line := strings.TrimSpace(code)
+		if line == "" {
+			continue
+		}
+
+		if inRequireBlock {
+			if line == ")" {
+				inRequireBlock = false
+				continue
+			}
+
+			module, err := parseExampleRequireLine(line, comment)
+			if err != nil {
+				return nil, err
+			}
+			if module != "" {
+				modules = append(modules, module)
+			}
+			continue
+		}
+
+		fields := strings.Fields(line)
+		if len(fields) == 0 || fields[0] != "require" {
+			continue
+		}
+
+		if len(fields) == 2 && fields[1] == "(" {
+			inRequireBlock = true
+			continue
+		}
+
+		if len(fields) == 3 {
+			module, err := parseExampleRequireLine(strings.Join(fields[1:], " "), comment)
+			if err != nil {
+				return nil, err
+			}
+			if module != "" {
+				modules = append(modules, module)
+			}
+			continue
+		}
+
+		return nil, fmt.Errorf("malformed require directive: %s", strings.TrimSpace(rawLine))
+	}
+
+	if inRequireBlock {
+		return nil, fmt.Errorf("unterminated require block in example go.mod")
+	}
+
+	return orderExampleModules(modules), nil
+}
+
+func parseExampleRequireLine(line, comment string) (string, error) {
+	if strings.Contains(comment, "indirect") {
+		return "", nil
+	}
+
+	fields := strings.Fields(line)
+	if len(fields) != 2 {
+		return "", fmt.Errorf("malformed require line: %s", line)
+	}
+
+	if !strings.HasPrefix(fields[0], "github.com/goravel/") {
+		return "", nil
+	}
+
+	return fields[0], nil
+}
+
+func orderExampleModules(modules []string) []string {
+	ordered := make([]string, 0, len(modules))
+	for _, module := range modules {
+		if module == frameworkModule {
+			ordered = append(ordered, module)
+		}
+	}
+	for _, module := range modules {
+		if module != frameworkModule {
+			ordered = append(ordered, module)
+		}
+	}
+
+	return ordered
+}
+
+func (r *Release) exampleDependencyCommands(ref string, modules []string) []string {
+	var cmds []string
+	for _, module := range modules {
+		cmds = append(cmds, fmt.Sprintf("go get %s@%s", module, ref))
+
+		if module == frameworkModule {
 			cmds = append(cmds, "go mod edit -replace github.com/goravel/framework=github.com/goravel/framework@$(go list -m -f '{{.Version}}' github.com/goravel/framework)")
 		}
 	}

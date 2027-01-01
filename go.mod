@@ -6,7 +6,7 @@ tool github.com/vektra/mockery/v2
 
 require (
 	github.com/bwmarrin/discordgo v0.29.0
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/go-playground/webhooks/v6 v6.4.0
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/google/go-github/v93 v93.0.0

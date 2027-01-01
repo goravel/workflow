@@ -12,7 +12,6 @@ import (
 	"github.com/google/go-github/v93/github"
 	"github.com/goravel/framework/contracts/console"
 	"github.com/goravel/framework/support/color"
-	"github.com/goravel/framework/support/convert"
 
 	"goravel/app/facades"
 	"goravel/app/services"
@@ -639,9 +638,9 @@ func (r *Release) confirmReleaseInformation(pkgToReleaseInfo map[string]*Release
 func (r *Release) createRelease(repo, tag string, notes *github.RepositoryReleaseNotes) error {
 	_, err := r.github.CreateRelease(owner, repo, &github.CreateReleaseRequest{
 		TagName:         tag,
-		TargetCommitish: convert.Pointer(r.getBranchFromTag(repo, tag)),
-		Name:            convert.Pointer(notes.Name),
-		Body:            convert.Pointer(notes.Body),
+		TargetCommitish: new(r.getBranchFromTag(repo, tag)),
+		Name:            new(notes.Name),
+		Body:            new(notes.Body),
 	})
 
 	return err
@@ -969,11 +968,11 @@ func (r *Release) createUpgradePR(repo, baseBranch, frameworkTag string, depende
 			if !r.real {
 				color.Yellow().Println(fmt.Sprintf("Preview mode, skip creating upgrade PR for %s", repo))
 				pr = &github.PullRequest{
-					Title:   convert.Pointer(prTitle),
-					HTMLURL: convert.Pointer(fmt.Sprintf("https://github.com/%s/%s/pull/%s", owner, repo, upgradeBranch)),
-					Number:  convert.Pointer(1),
+					Title:   new(prTitle),
+					HTMLURL: new(fmt.Sprintf("https://github.com/%s/%s/pull/%s", owner, repo, upgradeBranch)),
+					Number:  new(1),
 					Head: &github.PullRequestBranch{
-						SHA: convert.Pointer("fake-sha"),
+						SHA: new("fake-sha"),
 					},
 				}
 
@@ -1011,7 +1010,7 @@ cd %s && git checkout %s && git branch -D %s 2>/dev/null || true && git checkout
 
 			var createErr error
 			pr, createErr = r.github.CreatePullRequest(owner, repo, &github.CreatePullRequest{
-				Title: convert.Pointer(prTitle),
+				Title: new(prTitle),
 				Head:  upgradeBranch,
 				Base:  baseBranch,
 			})
@@ -1165,8 +1164,8 @@ func (r *Release) getCurrentTag(repo, url string) (string, error) {
 func (r *Release) generateReleaseNotes(repo, tag, previousTag, branch string) (*github.RepositoryReleaseNotes, error) {
 	notes, err := r.github.GenerateReleaseNotes(owner, repo, &github.GenerateNotesRequest{
 		TagName:         tag,
-		PreviousTagName: convert.Pointer(previousTag),
-		TargetCommitish: convert.Pointer(branch),
+		PreviousTagName: new(previousTag),
+		TargetCommitish: new(branch),
 	})
 	if err != nil {
 		return nil, err

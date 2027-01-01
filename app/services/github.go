@@ -9,7 +9,6 @@ import (
 
 	"github.com/google/go-github/v93/github"
 	"github.com/goravel/framework/support/color"
-	"github.com/goravel/framework/support/convert"
 
 	"goravel/app/facades"
 )
@@ -119,7 +118,7 @@ func (r *GithubImpl) CreatePullRequest(owner, repo string, pr *github.CreatePull
 		color.Yellow().Println(fmt.Sprintf("Preview mode, skip creating pull request for %s/%s", owner, repo))
 		return &github.PullRequest{
 			Title:   pr.Title,
-			HTMLURL: convert.Pointer(fmt.Sprintf("https://github.com/%s/%s/pull/fake", owner, repo)),
+			HTMLURL: new(fmt.Sprintf("https://github.com/%s/%s/pull/fake", owner, repo)),
 		}, nil
 	}
 
@@ -201,7 +200,7 @@ func (r *GithubImpl) GetPullRequest(owner, repo string, number int) (*github.Pul
 	if !r.real {
 		color.Yellow().Println(fmt.Sprintf("Preview mode, skip getting pull request %d for %s/%s", number, owner, repo))
 		return &github.PullRequest{
-			Merged: convert.Pointer(true),
+			Merged: new(true),
 		}, nil
 	}
 
@@ -235,7 +234,7 @@ func (r *GithubImpl) GetCombinedStatus(owner, repo, ref string) (*github.Combine
 	if !r.real {
 		color.Yellow().Println(fmt.Sprintf("Preview mode, skip getting combined status for %s/%s@%s", owner, repo, ref))
 		return &github.CombinedStatus{
-			State: convert.Pointer("success"),
+			State: new("success"),
 		}, nil
 	}
 
@@ -254,8 +253,8 @@ func (r *GithubImpl) GetCheckRunsForRef(owner, repo, ref string) ([]*github.Chec
 		color.Yellow().Println(fmt.Sprintf("Preview mode, skip getting check runs for %s/%s@%s", owner, repo, ref))
 		return []*github.CheckRun{
 			{
-				Status:     convert.Pointer("completed"),
-				Conclusion: convert.Pointer("success"),
+				Status:     new("completed"),
+				Conclusion: new("success"),
 			},
 		}, nil
 	}
@@ -301,7 +300,7 @@ func (r *GithubImpl) SetDefaultBranch(owner, repo, branch string) error {
 	}
 
 	_, response, err := r.client.Repositories.Edit(r.ctx, owner, repo, &github.Repository{
-		DefaultBranch: convert.Pointer(branch),
+		DefaultBranch: new(branch),
 	})
 	if err != nil {
 		return fmt.Errorf("failed to set default branch for %s/%s: %w", owner, repo, err)

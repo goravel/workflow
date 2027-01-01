@@ -10,7 +10,6 @@ import (
 	mocksconsole "github.com/goravel/framework/mocks/console"
 	mocksclient "github.com/goravel/framework/mocks/http/client"
 	mocksprocess "github.com/goravel/framework/mocks/process"
-	"github.com/goravel/framework/support/convert"
 	testingmock "github.com/goravel/framework/testing/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -55,9 +54,9 @@ func (s *ReleaseTestSuite) Test_checkPRMergeStatus() {
 	var (
 		repo = "gin"
 		pr   = &github.PullRequest{
-			Number:  convert.Pointer(1),
-			HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-			State:   convert.Pointer("open"),
+			Number:  new(1),
+			HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+			State:   new("open"),
 		}
 	)
 
@@ -81,9 +80,9 @@ func (s *ReleaseTestSuite) Test_checkPRMergeStatus() {
 			pr:   pr,
 			setup: func() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, *pr.Number).Return(&github.PullRequest{
-					Number:  convert.Pointer(1),
-					HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-					Merged:  convert.Pointer(true),
+					Number:  new(1),
+					HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+					Merged:  new(true),
 				}, nil).Once()
 			},
 			wantResult: true,
@@ -103,9 +102,9 @@ func (s *ReleaseTestSuite) Test_checkPRMergeStatus() {
 			pr:   pr,
 			setup: func() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, *pr.Number).Return(&github.PullRequest{
-					Number:  convert.Pointer(1),
-					HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-					Merged:  convert.Pointer(true),
+					Number:  new(1),
+					HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+					Merged:  new(true),
 				}, nil).Once()
 			},
 			wantResult: true,
@@ -116,9 +115,9 @@ func (s *ReleaseTestSuite) Test_checkPRMergeStatus() {
 			pr:   pr,
 			setup: func() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, *pr.Number).Return(&github.PullRequest{
-					Number:  convert.Pointer(1),
-					HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-					Merged:  convert.Pointer(false),
+					Number:  new(1),
+					HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+					Merged:  new(false),
 				}, nil).Once()
 			},
 			wantResult: false,
@@ -145,14 +144,14 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 		repo2 = "fiber"
 		repo3 = "example"
 		pr1   = &github.PullRequest{
-			Number:  convert.Pointer(1),
-			HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-			State:   convert.Pointer("open"),
+			Number:  new(1),
+			HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+			State:   new("open"),
 		}
 		pr2 = &github.PullRequest{
-			Number:  convert.Pointer(2),
-			HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-			State:   convert.Pointer("open"),
+			Number:  new(2),
+			HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+			State:   new("open"),
 		}
 		repoToPR map[string]*github.PullRequest
 	)
@@ -224,9 +223,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo1, *pr1.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(1),
-						HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-						Merged:  convert.Pointer(true),
+						Number:  new(1),
+						HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+						Merged:  new(true),
 					}, nil).Once()
 
 				// Check fiber PR - merged
@@ -236,9 +235,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo2, *pr2.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(2),
-						HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-						Merged:  convert.Pointer(true),
+						Number:  new(2),
+						HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+						Merged:  new(true),
 					}, nil).Once()
 			},
 			wantErr: nil,
@@ -261,9 +260,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo1, *pr1.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(1),
-						HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-						Merged:  convert.Pointer(false),
+						Number:  new(1),
+						HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+						Merged:  new(false),
 					}, nil).Once()
 
 				// Check fiber PR - merged
@@ -273,9 +272,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo2, *pr2.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(2),
-						HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-						Merged:  convert.Pointer(true),
+						Number:  new(2),
+						HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+						Merged:  new(true),
 					}, nil).Once()
 
 				// Second choice - user chooses to check again
@@ -293,9 +292,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo1, *pr1.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(1),
-						HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-						Merged:  convert.Pointer(true),
+						Number:  new(1),
+						HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+						Merged:  new(true),
 					}, nil).Once()
 			},
 			wantErr: nil,
@@ -319,9 +318,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo1, *pr1.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(1),
-						HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-						Merged:  convert.Pointer(false),
+						Number:  new(1),
+						HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+						Merged:  new(false),
 					}, nil).Once()
 
 				// Check fiber PR - not merged
@@ -331,9 +330,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo2, *pr2.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(2),
-						HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-						Merged:  convert.Pointer(false),
+						Number:  new(2),
+						HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+						Merged:  new(false),
 					}, nil).Once()
 
 				// Second choice - user chooses not to check
@@ -372,9 +371,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo1, *pr1.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(1),
-						HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-						Merged:  convert.Pointer(true),
+						Number:  new(1),
+						HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+						Merged:  new(true),
 					}, nil).Once()
 
 				// Check fiber PR - merged
@@ -384,9 +383,9 @@ func (s *ReleaseTestSuite) Test_checkPRsMergeStatus() {
 					}).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo2, *pr2.Number).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(2),
-						HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-						Merged:  convert.Pointer(true),
+						Number:  new(2),
+						HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+						Merged:  new(true),
 					}, nil).Once()
 			},
 			wantErr: nil,
@@ -429,9 +428,9 @@ func (s *ReleaseTestSuite) Test_createRelease() {
 				s.mockGithub.EXPECT().CheckBranchExists(owner, repo, branch).Return(true, nil).Once()
 				s.mockGithub.EXPECT().CreateRelease(owner, repo, &github.CreateReleaseRequest{
 					TagName:         tag,
-					TargetCommitish: convert.Pointer(branch),
-					Name:            convert.Pointer(notes.Name),
-					Body:            convert.Pointer(notes.Body),
+					TargetCommitish: new(branch),
+					Name:            new(notes.Name),
+					Body:            new(notes.Body),
 				}).Return(nil, nil).Once()
 			},
 		},
@@ -442,9 +441,9 @@ func (s *ReleaseTestSuite) Test_createRelease() {
 				s.mockGithub.EXPECT().CheckBranchExists(owner, repo, branch).Return(true, nil).Once()
 				s.mockGithub.EXPECT().CreateRelease(owner, repo, &github.CreateReleaseRequest{
 					TagName:         tag,
-					TargetCommitish: convert.Pointer(branch),
-					Name:            convert.Pointer(notes.Name),
-					Body:            convert.Pointer(notes.Body),
+					TargetCommitish: new(branch),
+					Name:            new(notes.Name),
+					Body:            new(notes.Body),
 				}).Return(nil, nil).Once()
 			},
 		},
@@ -455,9 +454,9 @@ func (s *ReleaseTestSuite) Test_createRelease() {
 				s.mockGithub.EXPECT().CheckBranchExists(owner, repo, branch).Return(true, nil).Once()
 				s.mockGithub.EXPECT().CreateRelease(owner, repo, &github.CreateReleaseRequest{
 					TagName:         tag,
-					TargetCommitish: convert.Pointer(branch),
-					Name:            convert.Pointer(notes.Name),
-					Body:            convert.Pointer(notes.Body),
+					TargetCommitish: new(branch),
+					Name:            new(notes.Name),
+					Body:            new(notes.Body),
 				}).Return(nil, assert.AnError).Once()
 			},
 			wantErr: assert.AnError,
@@ -513,11 +512,11 @@ func (s *ReleaseTestSuite) Test_createUpgradePR() {
 				s.mockProcess.EXPECT().Run("rm -rf example").Return(nil).Once()
 			},
 			wantPR: &github.PullRequest{
-				Title:   convert.Pointer(prTitle),
-				HTMLURL: convert.Pointer("https://github.com/goravel/example/pull/auto-upgrade/v1.16.0"),
-				Number:  convert.Pointer(1),
+				Title:   new(prTitle),
+				HTMLURL: new("https://github.com/goravel/example/pull/auto-upgrade/v1.16.0"),
+				Number:  new(1),
 				Head: &github.PullRequestBranch{
-					SHA: convert.Pointer("fake-sha"),
+					SHA: new("fake-sha"),
 				},
 			},
 			wantErr: nil,
@@ -540,9 +539,9 @@ func (s *ReleaseTestSuite) Test_createUpgradePR() {
 			real: true,
 			setup: func() {
 				existingPR := &github.PullRequest{
-					Title:   convert.Pointer(prTitle),
-					HTMLURL: convert.Pointer("https://github.com/goravel/example/pull/123"),
-					Number:  convert.Pointer(123),
+					Title:   new(prTitle),
+					HTMLURL: new("https://github.com/goravel/example/pull/123"),
+					Number:  new(123),
 				}
 				s.mockGithub.EXPECT().GetPullRequests(owner, repo, &github.PullRequestListOptions{
 					State: "open",
@@ -551,9 +550,9 @@ func (s *ReleaseTestSuite) Test_createUpgradePR() {
 				s.mockProcess.EXPECT().Run("rm -rf example").Return(nil).Once()
 			},
 			wantPR: &github.PullRequest{
-				Title:   convert.Pointer(prTitle),
-				HTMLURL: convert.Pointer("https://github.com/goravel/example/pull/123"),
-				Number:  convert.Pointer(123),
+				Title:   new(prTitle),
+				HTMLURL: new("https://github.com/goravel/example/pull/123"),
+				Number:  new(123),
 			},
 			wantErr: nil,
 		},
@@ -566,9 +565,9 @@ func (s *ReleaseTestSuite) Test_createUpgradePR() {
 				}).Return([]*github.PullRequest{}, nil).Once()
 
 				mergedPR := &github.PullRequest{
-					Title:    convert.Pointer(prTitle),
-					HTMLURL:  convert.Pointer("https://github.com/goravel/example/pull/100"),
-					Number:   convert.Pointer(100),
+					Title:    new(prTitle),
+					HTMLURL:  new("https://github.com/goravel/example/pull/100"),
+					Number:   new(100),
 					MergedAt: &github.Timestamp{},
 				}
 				s.mockGithub.EXPECT().GetPullRequests(owner, repo, &github.PullRequestListOptions{
@@ -814,7 +813,7 @@ go get github.com/goravel/framework@v1.16.0 && go get github.com/goravel/gin@v1.
 					Return(mockProcessResult).Once()
 
 				s.mockGithub.EXPECT().CreatePullRequest(owner, repo, &github.CreatePullRequest{
-					Title: convert.Pointer(prTitle),
+					Title: new(prTitle),
 					Head:  upgradeBranch,
 					Base:  "master",
 				}).Return(nil, assert.AnError).Once()
@@ -860,12 +859,12 @@ go get github.com/goravel/framework@v1.16.0 && go get github.com/goravel/gin@v1.
 					Return(mockProcessResult).Once()
 
 				newPR := &github.PullRequest{
-					Title:   convert.Pointer(prTitle),
-					HTMLURL: convert.Pointer("https://github.com/goravel/example/pull/456"),
-					Number:  convert.Pointer(456),
+					Title:   new(prTitle),
+					HTMLURL: new("https://github.com/goravel/example/pull/456"),
+					Number:  new(456),
 				}
 				s.mockGithub.EXPECT().CreatePullRequest(owner, repo, &github.CreatePullRequest{
-					Title: convert.Pointer(prTitle),
+					Title: new(prTitle),
 					Head:  upgradeBranch,
 					Base:  "master",
 				}).Return(newPR, nil).Once()
@@ -873,9 +872,9 @@ go get github.com/goravel/framework@v1.16.0 && go get github.com/goravel/gin@v1.
 				s.mockProcess.EXPECT().Run("rm -rf example").Return(nil).Once()
 			},
 			wantPR: &github.PullRequest{
-				Title:   convert.Pointer(prTitle),
-				HTMLURL: convert.Pointer("https://github.com/goravel/example/pull/456"),
-				Number:  convert.Pointer(456),
+				Title:   new(prTitle),
+				HTMLURL: new("https://github.com/goravel/example/pull/456"),
+				Number:  new(456),
 			},
 			wantErr: nil,
 		},
@@ -944,7 +943,7 @@ func (s *ReleaseTestSuite) Test_getReleases() {
 				for _, pkg := range allPackages {
 					s.mockGithub.EXPECT().GetLatestRelease(owner, pkg, tag).Return(&github.RepositoryRelease{
 						TagName: "v1.3.0",
-						Name:    convert.Pointer(fmt.Sprintf("Release v1.3.0 for %s", pkg)),
+						Name:    new(fmt.Sprintf("Release v1.3.0 for %s", pkg)),
 					}, nil).Once()
 
 					if pkg == "framework" {
@@ -960,14 +959,14 @@ func (s *ReleaseTestSuite) Test_getReleases() {
 					if pkg == "framework" {
 						s.mockGithub.EXPECT().GenerateReleaseNotes(owner, pkg, &github.GenerateNotesRequest{
 							TagName:         "v1.4.0",
-							PreviousTagName: convert.Pointer("v1.3.0"),
-							TargetCommitish: convert.Pointer("v1.4.x"),
+							PreviousTagName: new("v1.3.0"),
+							TargetCommitish: new("v1.4.x"),
 						}).Return(expectedNotes, nil).Once()
 					} else {
 						s.mockGithub.EXPECT().GenerateReleaseNotes(owner, pkg, &github.GenerateNotesRequest{
 							TagName:         "v1.4.0",
-							PreviousTagName: convert.Pointer("v1.3.0"),
-							TargetCommitish: convert.Pointer("master"),
+							PreviousTagName: new("v1.3.0"),
+							TargetCommitish: new("master"),
 						}).Return(expectedNotes, nil).Once()
 					}
 
@@ -1037,8 +1036,8 @@ const Version string = "v1.4.0"`, nil)
 				s.mockGithub.EXPECT().CheckBranchExists(owner, "installer", branch).Return(false, nil).Once()
 				s.mockGithub.EXPECT().GenerateReleaseNotes(owner, "installer", &github.GenerateNotesRequest{
 					TagName:         "v1.4.0",
-					PreviousTagName: convert.Pointer("v1.3.0"),
-					TargetCommitish: convert.Pointer("master"),
+					PreviousTagName: new("v1.3.0"),
+					TargetCommitish: new("master"),
 				}).Return(&github.RepositoryReleaseNotes{
 					Name: "Release v1.4.0 for installer",
 					Body: "## What's Changed",
@@ -1057,8 +1056,8 @@ const Version string = "v1.4.0"`, nil)
 				s.mockGithub.EXPECT().CheckBranchExists(owner, "framework", branch).Return(true, nil).Once()
 				s.mockGithub.EXPECT().GenerateReleaseNotes(owner, "framework", &github.GenerateNotesRequest{
 					TagName:         "v1.4.0",
-					PreviousTagName: convert.Pointer("v1.3.0"),
-					TargetCommitish: convert.Pointer("v1.4.x"),
+					PreviousTagName: new("v1.3.0"),
+					TargetCommitish: new("v1.4.x"),
 				}).Return(&github.RepositoryReleaseNotes{
 					Name: "Release v1.4.0 for framework",
 					Body: "## What's Changed",
@@ -1110,9 +1109,9 @@ const Version string = "v1.4.0"`, nil)
 
 					var previousTag *string
 					if pkg == "gin" {
-						previousTag = convert.Pointer("")
+						previousTag = new("")
 					} else {
-						previousTag = convert.Pointer("v1.3.0")
+						previousTag = new("v1.3.0")
 					}
 					var targetBranch string
 					if pkg == "framework" {
@@ -1123,7 +1122,7 @@ const Version string = "v1.4.0"`, nil)
 					s.mockGithub.EXPECT().GenerateReleaseNotes(owner, pkg, &github.GenerateNotesRequest{
 						TagName:         "v1.4.0",
 						PreviousTagName: previousTag,
-						TargetCommitish: convert.Pointer(targetBranch),
+						TargetCommitish: new(targetBranch),
 					}).Return(&github.RepositoryReleaseNotes{
 						Name: fmt.Sprintf("Release v1.4.0 for %s", pkg),
 						Body: fmt.Sprintf("## What's Changed\n* Feature A for %s", pkg),
@@ -1372,8 +1371,8 @@ func (s *ReleaseTestSuite) Test_generateReleaseNotes() {
 				}
 				s.mockGithub.EXPECT().GenerateReleaseNotes(owner, "framework", &github.GenerateNotesRequest{
 					TagName:         "v1.16.0",
-					PreviousTagName: convert.Pointer("v1.15.0"),
-					TargetCommitish: convert.Pointer(branch),
+					PreviousTagName: new("v1.15.0"),
+					TargetCommitish: new(branch),
 				}).Return(expectedNotes, nil).Once()
 			},
 			wantNotes: &github.RepositoryReleaseNotes{
@@ -1390,8 +1389,8 @@ func (s *ReleaseTestSuite) Test_generateReleaseNotes() {
 			setup: func() {
 				s.mockGithub.EXPECT().GenerateReleaseNotes(owner, "framework", &github.GenerateNotesRequest{
 					TagName:         "v1.16.0",
-					PreviousTagName: convert.Pointer("v1.15.0"),
-					TargetCommitish: convert.Pointer(branch),
+					PreviousTagName: new("v1.15.0"),
+					TargetCommitish: new(branch),
 				}).Return(nil, assert.AnError).Once()
 			},
 			wantNotes: nil,
@@ -1405,8 +1404,8 @@ func (s *ReleaseTestSuite) Test_generateReleaseNotes() {
 			setup: func() {
 				s.mockGithub.EXPECT().GenerateReleaseNotes(owner, "gin", &github.GenerateNotesRequest{
 					TagName:         "v1.16.0",
-					PreviousTagName: convert.Pointer("v1.15.0"),
-					TargetCommitish: convert.Pointer(branch),
+					PreviousTagName: new("v1.15.0"),
+					TargetCommitish: new(branch),
 				}).Return(nil, nil).Once()
 			},
 			wantNotes: nil,
@@ -1442,8 +1441,8 @@ func (s *ReleaseTestSuite) Test_getLatestTag() {
 			setup: func() {
 				mockRelease := &github.RepositoryRelease{
 					TagName: "v1.16.0",
-					Name:    convert.Pointer("Release v1.16.0"),
-					Body:    convert.Pointer("This is a test release"),
+					Name:    new("Release v1.16.0"),
+					Body:    new("This is a test release"),
 				}
 				s.mockGithub.EXPECT().GetLatestRelease(owner, "gin", tag).Return(mockRelease, nil).Once()
 			},
@@ -1473,8 +1472,8 @@ func (s *ReleaseTestSuite) Test_getLatestTag() {
 			setup: func() {
 				mockRelease := &github.RepositoryRelease{
 					TagName: "",
-					Name:    convert.Pointer("Release without tag"),
-					Body:    convert.Pointer("This release has no tag"),
+					Name:    new("Release without tag"),
+					Body:    new("This release has no tag"),
 				}
 				s.mockGithub.EXPECT().GetLatestRelease(owner, "framework", tag).Return(mockRelease, nil).Once()
 			},
@@ -1512,15 +1511,15 @@ func (s *ReleaseTestSuite) Test_isReleaseExist() {
 				releases := []*github.RepositoryRelease{
 					{
 						TagName: "v1.15.0",
-						Name:    convert.Pointer("Release v1.15.0"),
+						Name:    new("Release v1.15.0"),
 					},
 					{
 						TagName: "v1.16.0",
-						Name:    convert.Pointer("Release v1.16.0"),
+						Name:    new("Release v1.16.0"),
 					},
 					{
 						TagName: "v1.14.0",
-						Name:    convert.Pointer("Release v1.14.0"),
+						Name:    new("Release v1.14.0"),
 					},
 				}
 				s.mockGithub.EXPECT().GetReleases(owner, "framework", &github.ListOptions{
@@ -1539,11 +1538,11 @@ func (s *ReleaseTestSuite) Test_isReleaseExist() {
 				releases := []*github.RepositoryRelease{
 					{
 						TagName: "v1.4.0",
-						Name:    convert.Pointer("Release v1.4.0"),
+						Name:    new("Release v1.4.0"),
 					},
 					{
 						TagName: "v1.3.0",
-						Name:    convert.Pointer("Release v1.3.0"),
+						Name:    new("Release v1.3.0"),
 					},
 				}
 				s.mockGithub.EXPECT().GetReleases(owner, "gin", &github.ListOptions{
@@ -1588,11 +1587,11 @@ func (s *ReleaseTestSuite) Test_isReleaseExist() {
 				releases := []*github.RepositoryRelease{
 					{
 						TagName: "",
-						Name:    convert.Pointer("Release without tag"),
+						Name:    new("Release without tag"),
 					},
 					{
 						TagName: "v1.0.0",
-						Name:    convert.Pointer("Release v1.0.0"),
+						Name:    new("Release v1.0.0"),
 					},
 				}
 				s.mockGithub.EXPECT().GetReleases(owner, "fiber", &github.ListOptions{
@@ -1611,7 +1610,7 @@ func (s *ReleaseTestSuite) Test_isReleaseExist() {
 				releases := []*github.RepositoryRelease{
 					{
 						TagName: "v1.0.0",
-						Name:    convert.Pointer("Release v1.0.0"),
+						Name:    new("Release v1.0.0"),
 					},
 				}
 				s.mockGithub.EXPECT().GetReleases(owner, "example", &github.ListOptions{
@@ -1778,11 +1777,11 @@ func (s *ReleaseTestSuite) Test_releaseRepo() {
 				}).Return([]*github.RepositoryRelease{
 					{
 						TagName: "v1.15.0",
-						Name:    convert.Pointer("Release v1.15.0"),
+						Name:    new("Release v1.15.0"),
 					},
 					{
 						TagName: "v1.16.0",
-						Name:    convert.Pointer("Release v1.16.0"),
+						Name:    new("Release v1.16.0"),
 					},
 				}, nil).Once()
 			},
@@ -1799,7 +1798,7 @@ func (s *ReleaseTestSuite) Test_releaseRepo() {
 				}).Return([]*github.RepositoryRelease{
 					{
 						TagName: "v1.15.0",
-						Name:    convert.Pointer("Release v1.15.0"),
+						Name:    new("Release v1.15.0"),
 					},
 				}, nil).Once()
 
@@ -1808,9 +1807,9 @@ func (s *ReleaseTestSuite) Test_releaseRepo() {
 				// Mock createRelease succeeds
 				s.mockGithub.EXPECT().CreateRelease(owner, repo, &github.CreateReleaseRequest{
 					TagName:         tag,
-					TargetCommitish: convert.Pointer("master"),
-					Name:            convert.Pointer(notes.Name),
-					Body:            convert.Pointer(notes.Body),
+					TargetCommitish: new("master"),
+					Name:            new(notes.Name),
+					Body:            new(notes.Body),
 				}).Return(nil, nil).Once()
 			},
 			wantErr: nil,
@@ -1837,7 +1836,7 @@ func (s *ReleaseTestSuite) Test_releaseRepo() {
 				}).Return([]*github.RepositoryRelease{
 					{
 						TagName: "v1.15.0",
-						Name:    convert.Pointer("Release v1.15.0"),
+						Name:    new("Release v1.15.0"),
 					},
 				}, nil).Once()
 
@@ -1846,9 +1845,9 @@ func (s *ReleaseTestSuite) Test_releaseRepo() {
 				// Mock createRelease fails
 				s.mockGithub.EXPECT().CreateRelease(owner, repo, &github.CreateReleaseRequest{
 					TagName:         tag,
-					TargetCommitish: convert.Pointer("master"),
-					Name:            convert.Pointer(notes.Name),
-					Body:            convert.Pointer(notes.Body),
+					TargetCommitish: new("master"),
+					Name:            new(notes.Name),
+					Body:            new(notes.Body),
 				}).Return(nil, assert.AnError).Once()
 			},
 			wantErr: fmt.Errorf("failed to create release: %w", assert.AnError),
@@ -2218,24 +2217,24 @@ func (s *ReleaseTestSuite) Test_allCheckRunsCompleted() {
 		{
 			name: "all completed",
 			checkRuns: []*github.CheckRun{
-				{Status: convert.Pointer("completed")},
-				{Status: convert.Pointer("completed")},
+				{Status: new("completed")},
+				{Status: new("completed")},
 			},
 			want: true,
 		},
 		{
 			name: "some pending",
 			checkRuns: []*github.CheckRun{
-				{Status: convert.Pointer("completed")},
-				{Status: convert.Pointer("in_progress")},
+				{Status: new("completed")},
+				{Status: new("in_progress")},
 			},
 			want: false,
 		},
 		{
 			name: "all queued",
 			checkRuns: []*github.CheckRun{
-				{Status: convert.Pointer("queued")},
-				{Status: convert.Pointer("queued")},
+				{Status: new("queued")},
+				{Status: new("queued")},
 			},
 			want: false,
 		},
@@ -2263,39 +2262,39 @@ func (s *ReleaseTestSuite) Test_anyCheckRunFailed() {
 		{
 			name: "no failures",
 			checkRuns: []*github.CheckRun{
-				{Conclusion: convert.Pointer("success")},
-				{Conclusion: convert.Pointer("neutral")},
-				{Conclusion: convert.Pointer("skipped")},
+				{Conclusion: new("success")},
+				{Conclusion: new("neutral")},
+				{Conclusion: new("skipped")},
 			},
 			want: false,
 		},
 		{
 			name: "one failure",
 			checkRuns: []*github.CheckRun{
-				{Conclusion: convert.Pointer("success")},
-				{Conclusion: convert.Pointer("failure")},
+				{Conclusion: new("success")},
+				{Conclusion: new("failure")},
 			},
 			want: true,
 		},
 		{
 			name: "cancelled",
 			checkRuns: []*github.CheckRun{
-				{Conclusion: convert.Pointer("success")},
-				{Conclusion: convert.Pointer("cancelled")},
+				{Conclusion: new("success")},
+				{Conclusion: new("cancelled")},
 			},
 			want: true,
 		},
 		{
 			name: "timed_out",
 			checkRuns: []*github.CheckRun{
-				{Conclusion: convert.Pointer("timed_out")},
+				{Conclusion: new("timed_out")},
 			},
 			want: true,
 		},
 		{
 			name: "action_required",
 			checkRuns: []*github.CheckRun{
-				{Conclusion: convert.Pointer("action_required")},
+				{Conclusion: new("action_required")},
 			},
 			want: true,
 		},
@@ -2346,16 +2345,16 @@ func (s *ReleaseTestSuite) Test_findExistingUpgradePR() {
 			name: "found existing PR",
 			setup: func() {
 				existing := &github.PullRequest{
-					Title:  convert.Pointer(title),
-					Number: convert.Pointer(123),
+					Title:  new(title),
+					Number: new(123),
 				}
 				s.mockGithub.EXPECT().GetPullRequests(owner, repo, &github.PullRequestListOptions{
 					State: "open",
 				}).Return([]*github.PullRequest{existing}, nil).Once()
 			},
 			wantPR: &github.PullRequest{
-				Title:  convert.Pointer(title),
-				Number: convert.Pointer(123),
+				Title:  new(title),
+				Number: new(123),
 			},
 		},
 		{
@@ -2374,8 +2373,8 @@ func (s *ReleaseTestSuite) Test_findExistingUpgradePR() {
 				s.mockGithub.EXPECT().GetPullRequests(owner, repo, &github.PullRequestListOptions{
 					State: "open",
 				}).Return([]*github.PullRequest{
-					{Title: convert.Pointer("other title"), Number: convert.Pointer(1)},
-					{Title: convert.Pointer("another title"), Number: convert.Pointer(2)},
+					{Title: new("other title"), Number: new(1)},
+					{Title: new("another title"), Number: new(2)},
 				}, nil).Once()
 			},
 			wantPR: nil,
@@ -2421,12 +2420,12 @@ func (s *ReleaseTestSuite) Test_findMergedUpgradePR() {
 				s.mockGithub.EXPECT().GetPullRequests(owner, repo, &github.PullRequestListOptions{
 					State: "closed",
 				}).Return([]*github.PullRequest{
-					{Title: convert.Pointer(title), Number: convert.Pointer(100), MergedAt: &github.Timestamp{}},
+					{Title: new(title), Number: new(100), MergedAt: &github.Timestamp{}},
 				}, nil).Once()
 			},
 			wantPR: &github.PullRequest{
-				Title:    convert.Pointer(title),
-				Number:   convert.Pointer(100),
+				Title:    new(title),
+				Number:   new(100),
 				MergedAt: &github.Timestamp{},
 			},
 		},
@@ -2436,7 +2435,7 @@ func (s *ReleaseTestSuite) Test_findMergedUpgradePR() {
 				s.mockGithub.EXPECT().GetPullRequests(owner, repo, &github.PullRequestListOptions{
 					State: "closed",
 				}).Return([]*github.PullRequest{
-					{Title: convert.Pointer(title), Number: convert.Pointer(200), MergedAt: nil},
+					{Title: new(title), Number: new(200), MergedAt: nil},
 				}, nil).Once()
 			},
 			wantPR: nil,
@@ -2503,7 +2502,7 @@ func (s *ReleaseTestSuite) Test_triggerExampleAICI() {
 			name: "spinner fails",
 			pr: &github.PullRequest{
 				Head: &github.PullRequestBranch{
-					Ref: convert.Pointer("auto-upgrade/v1.17.0"),
+					Ref: new("auto-upgrade/v1.17.0"),
 				},
 			},
 			setup: func() {
@@ -2516,7 +2515,7 @@ func (s *ReleaseTestSuite) Test_triggerExampleAICI() {
 			name: "workflow dispatch succeeds",
 			pr: &github.PullRequest{
 				Head: &github.PullRequestBranch{
-					Ref: convert.Pointer("auto-upgrade/v1.17.0"),
+					Ref: new("auto-upgrade/v1.17.0"),
 				},
 			},
 			setup: func() {
@@ -2534,7 +2533,7 @@ func (s *ReleaseTestSuite) Test_triggerExampleAICI() {
 			name: "workflow dispatch fails",
 			pr: &github.PullRequest{
 				Head: &github.PullRequestBranch{
-					Ref: convert.Pointer("auto-upgrade/v1.17.0"),
+					Ref: new("auto-upgrade/v1.17.0"),
 				},
 			},
 			setup: func() {
@@ -2576,19 +2575,19 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 		repo  = "gin"
 		repo2 = "fiber"
 		pr    = &github.PullRequest{
-			Number:  convert.Pointer(1),
-			HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
-			Head:    &github.PullRequestBranch{SHA: convert.Pointer("abc123")},
+			Number:  new(1),
+			HTMLURL: new("https://github.com/goravel/gin/pull/1"),
+			Head:    &github.PullRequestBranch{SHA: new("abc123")},
 		}
 		pr2 = &github.PullRequest{
-			Number:  convert.Pointer(2),
-			HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-			Head:    &github.PullRequestBranch{SHA: convert.Pointer("def456")},
+			Number:  new(2),
+			HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+			Head:    &github.PullRequestBranch{SHA: new("def456")},
 		}
 		refreshed = &github.PullRequest{
-			Number:  convert.Pointer(2),
-			HTMLURL: convert.Pointer("https://github.com/goravel/fiber/pull/2"),
-			Head:    &github.PullRequestBranch{SHA: convert.Pointer("def789")},
+			Number:  new(2),
+			HTMLURL: new("https://github.com/goravel/fiber/pull/2"),
+			Head:    &github.PullRequestBranch{SHA: new("def789")},
 		}
 		choices = []console.Choice{
 			{
@@ -2652,7 +2651,7 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, 1).Return(pr, nil).Once()
 				s.mockGithub.EXPECT().GetCheckRunsForRef(owner, repo, "abc123").
 					Return([]*github.CheckRun{
-						{Status: convert.Pointer("completed"), Conclusion: convert.Pointer("success")},
+						{Status: new("completed"), Conclusion: new("success")},
 					}, nil).Once()
 			},
 			wantErr: nil,
@@ -2666,7 +2665,7 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, 1).Return(pr, nil).Once()
 				s.mockGithub.EXPECT().GetCheckRunsForRef(owner, repo, "abc123").
 					Return([]*github.CheckRun{
-						{Status: convert.Pointer("completed"), Conclusion: convert.Pointer("failure")},
+						{Status: new("completed"), Conclusion: new("failure")},
 					}, nil).Once()
 
 				s.mockContext.EXPECT().Choice("Check CI status?", choices).Return("Manual Pass", nil).Once()
@@ -2682,7 +2681,7 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, 1).Return(pr, nil).Once()
 				s.mockGithub.EXPECT().GetCheckRunsForRef(owner, repo, "abc123").
 					Return([]*github.CheckRun{
-						{Status: convert.Pointer("in_progress")},
+						{Status: new("in_progress")},
 					}, nil).Once()
 
 				s.mockContext.EXPECT().Choice("Check CI status?", choices).Return("Manual Pass", nil).Once()
@@ -2700,12 +2699,12 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, 1).Return(pr, nil).Once()
 				s.mockGithub.EXPECT().GetCheckRunsForRef(owner, repo, "abc123").
 					Return([]*github.CheckRun{
-						{Status: convert.Pointer("completed"), Conclusion: convert.Pointer("success")},
+						{Status: new("completed"), Conclusion: new("success")},
 					}, nil).Once()
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo2, 2).Return(refreshed, nil).Once()
 				s.mockGithub.EXPECT().GetCheckRunsForRef(owner, repo2, "def789").
 					Return([]*github.CheckRun{
-						{Status: convert.Pointer("in_progress")},
+						{Status: new("in_progress")},
 					}, nil).Once()
 
 				// fiber is still pending, so only fiber may be queried again, on the refreshed head.
@@ -2714,7 +2713,7 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo2, 2).Return(refreshed, nil).Once()
 				s.mockGithub.EXPECT().GetCheckRunsForRef(owner, repo2, "def789").
 					Return([]*github.CheckRun{
-						{Status: convert.Pointer("in_progress")},
+						{Status: new("in_progress")},
 					}, nil).Once()
 
 				s.mockContext.EXPECT().Choice("Check CI status?", choices).Return("Manual Pass", nil).Once()
@@ -2733,8 +2732,8 @@ func (s *ReleaseTestSuite) Test_checkCIPRsStatus() {
 				s.expectSpinnerRun(spinnerMsg)
 				s.mockGithub.EXPECT().GetPullRequest(owner, repo, 1).
 					Return(&github.PullRequest{
-						Number:  convert.Pointer(1),
-						HTMLURL: convert.Pointer("https://github.com/goravel/gin/pull/1"),
+						Number:  new(1),
+						HTMLURL: new("https://github.com/goravel/gin/pull/1"),
 						Head:    nil,
 					}, nil).Once()
 			},
@@ -2806,8 +2805,8 @@ cd gin && git checkout auto-upgrade/v1.15.1 && go get github.com/goravel/framewo
 					State: "closed",
 				}).Return([]*github.PullRequest{
 					{
-						Title:    convert.Pointer(prTitle),
-						HTMLURL:  convert.Pointer("https://github.com/goravel/gin/pull/100"),
+						Title:    new(prTitle),
+						HTMLURL:  new("https://github.com/goravel/gin/pull/100"),
 						MergedAt: &github.Timestamp{},
 					},
 				}, nil).Once()
